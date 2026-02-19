@@ -1,59 +1,110 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Property Search
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A Laravel application with a Vue.js frontend for searching property listings. Built as a test task demonstrating fullstack development with Laravel 12 and Vue 3.
 
-## About Laravel
+## Tech Stack
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Backend:** PHP 8.3, Laravel 12
+- **Frontend:** Vue 3, Element Plus
+- **Database:** MySQL 8
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Setup
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+```bash
+# Clone the repository
+git clone https://github.com/your-username/property-search.git
+cd property-search
 
-## Learning Laravel
+# Install dependencies
+composer install
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+# Configure environment
+cp .env.example .env
+php artisan key:generate
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Edit `.env` and set your database credentials:
 
-## Laravel Sponsors
+```
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=property_search
+DB_USERNAME=root
+DB_PASSWORD=
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+# Create the database
+mysql -u root -p -e "CREATE DATABASE property_search;"
 
-### Premium Partners
+# Run migrations and seed data from CSV
+php artisan migrate
+php artisan db:seed
+```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## Usage
 
-## Contributing
+```bash
+php artisan serve
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Open http://localhost:8000 in your browser.
 
-## Code of Conduct
+## What's Inside
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### API
 
-## Security Vulnerabilities
+`GET /api/properties` — search endpoint with optional filters:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+| Parameter   | Type    | Description              |
+|-------------|---------|--------------------------|
+| `name`      | string  | Partial match (LIKE)     |
+| `bedrooms`  | integer | Exact match              |
+| `bathrooms` | integer | Exact match              |
+| `storeys`   | integer | Exact match              |
+| `garages`   | integer | Exact match              |
+| `price_min` | integer | Minimum price (>=)       |
+| `price_max` | integer | Maximum price (<=)       |
 
-## License
+All parameters are optional and can be combined. Returns JSON.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+**Examples:**
+
+```
+GET /api/properties                          — all properties
+GET /api/properties?bedrooms=3               — 3-bedroom houses
+GET /api/properties?bedrooms=4&bathrooms=2   — 4-bed, 2-bath
+GET /api/properties?name=Vic                 — partial name match
+GET /api/properties?price_min=300000&price_max=400000 — price range
+```
+
+### Frontend
+
+- Vue 3 reactive search form with Element Plus UI components
+- AJAX requests to the API
+- Results rendered in a dynamic HTML table
+- Loading spinner during search
+- "No results" message when nothing matches
+
+### Database
+
+- Laravel migration creates the `properties` table
+- Seeder reads `database/data/property-data.csv` and populates the table
+- Source CSV included in the repository
+
+## Project Structure
+
+```
+app/
+  Http/Controllers/PropertyController.php  — API search logic
+  Models/Property.php                      — Eloquent model
+database/
+  data/property-data.csv                   — source CSV data
+  migrations/                              — properties table migration
+  seeders/PropertySeeder.php               — CSV to database seeder
+resources/
+  views/search.blade.php                   — Vue.js frontend
+routes/
+  web.php                                  — routes (/ and /api/properties)
+```
